@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bolão Brasil x Escócia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pitch-dark:#06210F;
+    --pitch:#0E3B22;
+    --pitch-light:#15532E;
+    --canary:#FFD400;
+    --cream:#F6F1E1;
+    --ink:#06210F;
+    --blue:#2C5C8F;
+    --line:rgba(246,241,225,0.14);
+    --win-glow: 0 0 0 2px var(--canary), 0 0 28px rgba(255,212,0,0.35);
+    --live-red:#E5484D;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 50% -10%, rgba(255,212,0,0.07), transparent 45%),
+      repeating-linear-gradient(0deg, var(--pitch) 0px, var(--pitch) 64px, var(--pitch-light) 64px, var(--pitch-light) 128px),
+      var(--pitch-dark);
+    color:var(--cream);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding:32px 16px 80px;
+  }
+
+  .page{max-width:840px;margin:0 auto;}
+
+  /* ---------- HERO SCOREBOARD ---------- */
+  .scoreboard{
+    background:linear-gradient(180deg, #081B10 0%, #0A2616 100%);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:28px 20px 22px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 30px 60px -30px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+  .scoreboard::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: radial-gradient(rgba(246,241,225,0.05) 1px, transparent 1.4px);
+    background-size:10px 10px;
+    opacity:0.5;
+    pointer-events:none;
+  }
+  .sb-top{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'Space Mono', monospace; font-size:12px; letter-spacing:.12em;
+    color:rgba(246,241,225,0.55); text-transform:uppercase;
+    margin-bottom:18px; position:relative; z-index:1;
+  }
+  .sb-top .dot{color:var(--canary);}
+  .kickoff-chip{
+    background:rgba(255,212,0,0.12); border:1px solid rgba(255,212,0,0.4);
+    color:var(--canary); padding:4px 10px; border-radius:100px; font-weight:700;
+    transition:background .2s, border-color .2s, color .2s;
+  }
+  .kickoff-chip.live{
+    background:rgba(229,72,77,0.15); border-color:rgba(229,72,77,0.5); color:var(--live-red);
+  }
+  .kickoff-chip .pulse{
+    display:inline-block; width:6px; height:6px; border-radius:50%;
+    background:var(--live-red); margin-right:6px;
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .kickoff-chip.live .pulse{ animation:pulse 1.4s ease-in-out infinite; }
+  }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+  .matchup{
+    display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+    gap:8px; position:relative; z-index:1;
+  }
+  .team{text-align:center;}
+  .badge{
+    width:54px;height:54px;border-radius:14px;margin:0 auto 10px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Anton', sans-serif; font-size:18px; letter-spacing:.04em;
+    color:var(--ink);
+  }
+  .badge.bra{background:var(--canary);}
+  .badge.esc{background:var(--blue); color:var(--cream);}
+  .team-name{
+    font-family:'Anton', sans-serif; font-size:clamp(15px,3.4vw,20px);
+    letter-spacing:.03em; text-transform:uppercase; margin-bottom:14px;
+  }
+  .score-input-wrap{display:flex; align-items:center; justify-content:center; gap:6px;}
+  .stepper{
+    width:30px;height:30px;border-radius:8px;border:1px solid var(--line);
+    background:rgba(246,241,225,0.05); color:var(--cream); font-size:16px;
+    cursor:pointer; line-height:1; display:flex;align-items:center;justify-content:center;
+    transition:background .15s, transform .1s;
+  }
+  .stepper:hover{background:rgba(255,212,0,0.18); border-color:var(--canary);}
+  .stepper:active{transform:scale(0.9);}
+  .stepper:disabled{opacity:.3; cursor:not-allowed;}
+  .score-digit{
+    font-family:'Space Mono', monospace; font-weight:700; font-size:clamp(34px,8vw,46px);
+    width:1.3em; text-align:center;
+    background:rgba(0,0,0,0.3); border:1px solid var(--line); border-radius:10px;
+    padding:4px 0; color:var(--canary);
+    text-shadow:0 0 18px rgba(255,212,0,0.45);
+    transition:transform .15s;
+  }
+  .score-digit.bump{ transform:scale(1.15); }
+  .vs-x{
+    font-family:'Anton', sans-serif; font-size:clamp(20px,4vw,28px);
+    color:rgba(246,241,225,0.45); padding-bottom:4px;
+  }
+
+  .sb-actions{
+    display:flex; justify-content:center; gap:10px; margin-top:22px; position:relative; z-index:1;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:'Inter', sans-serif; font-weight:700; font-size:13px;
+    letter-spacing:.03em; text-transform:uppercase;
+    padding:11px 20px; border-radius:10px; border:none; cursor:pointer;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--canary); color:var(--ink);}
+  .btn-primary:hover{box-shadow:0 6px 18px -4px rgba(255,212,0,0.6);}
+  .btn-ghost{background:transparent; color:rgba(246,241,225,0.6); border:1px solid var(--line);}
+  .btn-ghost:hover{color:var(--cream); border-color:rgba(246,241,225,0.4);}
+  .btn-final{background:var(--live-red); color:var(--cream);}
+  .btn-final:hover{box-shadow:0 6px 18px -4px rgba(229,72,77,0.6);}
+
+  .status-line{
+    text-align:center; margin-top:14px; font-size:13px; color:rgba(246,241,225,0.55);
+    font-family:'Space Mono', monospace; position:relative; z-index:1; min-height:18px;
+  }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .section{margin-top:38px;}
+  .section-head{
+    display:flex; align-items:baseline; gap:10px; margin-bottom:14px; flex-wrap:wrap;
+  }
+  .section-eyebrow{
+    font-family:'Space Mono', monospace; font-size:11px; letter-spacing:.14em;
+    color:var(--canary); text-transform:uppercase;
+  }
+  .section-eyebrow.final{color:var(--live-red);}
+  .section-title{
+    font-family:'Anton', sans-serif; font-size:22px; text-transform:uppercase; letter-spacing:.02em;
+  }
+
+  /* ---------- LEADERBOARD ---------- */
+  .board{
+    background:rgba(8,27,16,0.6); border:1px solid var(--line); border-radius:16px;
+    overflow:hidden;
+  }
+  .board-row{
+    display:grid; grid-template-columns:34px 1fr auto;
+    align-items:center; gap:12px; padding:13px 16px;
+    border-bottom:1px solid var(--line); font-size:14px;
+    transition:background .25s;
+  }
+  .board-row:last-child{border-bottom:none;}
+  .board-row.head{
+    font-family:'Space Mono', monospace; font-size:11px; letter-spacing:.08em;
+    text-transform:uppercase; color:rgba(246,241,225,0.45); padding:10px 16px;
+  }
+  .rank{
+    font-family:'Anton', sans-serif; font-size:15px; color:rgba(246,241,225,0.5); text-align:center;
+  }
+  .board-row.exact{
+    background:linear-gradient(90deg, rgba(255,212,0,0.1), transparent);
+    box-shadow:inset 3px 0 0 var(--canary);
+  }
+  .board-row.exact .rank{color:var(--canary);}
+  .name-cell{display:flex; flex-direction:column; gap:2px;}
+  .name-cell .nm{font-weight:600;}
+  .name-cell .gp{font-family:'Space Mono', monospace; font-size:11px; color:rgba(246,241,225,0.5);}
+  .tag{
+    font-family:'Inter',sans-serif; font-size:10px; font-weight:700; letter-spacing:.05em;
+    text-transform:uppercase; padding:3px 7px; border-radius:6px; white-space:nowrap;
+  }
+  .tag.exact{background:var(--canary); color:var(--ink);}
+  .tag.winner{background:var(--canary); color:var(--ink);}
+  .tag.off{background:rgba(246,241,225,0.08); color:rgba(246,241,225,0.55);}
+
+  @media (prefers-reduced-motion: no-preference){
+    .board-row.exact{animation:glow 2.2s ease-in-out infinite;}
+  }
+  @keyframes glow{
+    0%,100%{box-shadow:inset 3px 0 0 var(--canary);}
+    50%{box-shadow:inset 3px 0 0 var(--canary), inset 0 0 24px rgba(255,212,0,0.08);}
+  }
+
+  /* ---------- PALPITES LIST ---------- */
+  .palpites-grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr));
+    gap:10px;
+  }
+  .palpite-card{
+    background:rgba(8,27,16,0.5); border:1px solid var(--line); border-radius:12px;
+    padding:13px 14px;
+  }
+  .palpite-card.is-exact{border-color:var(--canary); box-shadow:var(--win-glow);}
+  .palpite-card .nm{font-weight:600; font-size:13.5px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;}
+  .star{color:var(--canary); font-size:12px;}
+  .guess-row{
+    font-family:'Space Mono', monospace; font-size:13px; color:rgba(246,241,225,0.75);
+    display:flex; align-items:center; gap:6px; margin-top:3px;
+  }
+  .guess-row.best{color:var(--canary); font-weight:700;}
+
+  .legend{
+    margin-top:16px; font-size:12px; color:rgba(246,241,225,0.45); line-height:1.6;
+  }
+
+  footer{
+    margin-top:48px; text-align:center; font-size:12px; color:rgba(246,241,225,0.35);
+  }
+
+  button:focus-visible, .stepper:focus-visible{
+    outline:2px solid var(--canary); outline-offset:2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="scoreboard">
+    <div class="sb-top">
+      <span>Copa do Mundo 2026 <span class="dot">·</span> Fase de grupos</span>
+      <span class="kickoff-chip" id="kickoffChip">19h00</span>
+    </div>
+
+    <div class="matchup">
+      <div class="team">
+        <div class="badge bra">BRA</div>
+        <div class="team-name">Brasil</div>
+        <div class="score-input-wrap">
+          <button class="stepper" id="braDown" aria-label="Diminuir gols do Brasil">–</button>
+          <div class="score-digit" id="braDigit">0</div>
+          <button class="stepper" id="braUp" aria-label="Aumentar gols do Brasil">+</button>
+        </div>
+      </div>
+
+      <div class="vs-x">x</div>
+
+      <div class="team">
+        <div class="badge esc">ESC</div>
+        <div class="team-name">Escócia</div>
+        <div class="score-input-wrap">
+          <button class="stepper" id="escDown" aria-label="Diminuir gols da Escócia">–</button>
+          <div class="score-digit" id="escDigit">0</div>
+          <button class="stepper" id="escUp" aria-label="Aumentar gols da Escócia">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-actions">
+      <button class="btn btn-final" id="finalBtn">Apito final 🏁</button>
+      <button class="btn btn-ghost" id="reopenBtn" style="display:none;">Reabrir jogo</button>
+      <button class="btn btn-ghost" id="resetBtn">Zerar placar</button>
+    </div>
+
+    <div class="status-line" id="statusLine">Jogo ainda não começou — placar 0 x 0. Atualize os gols ao vivo conforme a partida rola.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="section-eyebrow" id="boardEyebrow">Ao vivo</span>
+      <span class="section-title" id="boardTitle">Quem está ganhando agora</span>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="legend" id="legend">
+      Esse bolão só vale placar exato — quem bater o resultado certinho é quem ganha. Enquanto o jogo rola, o ranking mostra quem ficaria com o prêmio se a partida acabasse agora. Quem deu mais de um palpite entra com o mais próximo do placar atual.
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <span class="section-eyebrow">20 participantes</span>
+      <span class="section-title">Todos os palpites</span>
+    </div>
+    <div class="palpites-grid" id="palpitesGrid"></div>
+  </div>
+
+  <footer>Bolão galera do OscarInn — abra e use de onde quiser.</footer>
+</div>
+
+<script>
+  // ---- dados extraídos do bolão ----
+  // cada palpite: [golsBrasil, golsEscocia]
+  const participantes = [
+    { nome: "Socorro", palpites: [[1,0]] },
+    { nome: "Samuel", palpites: [[3,1],[1,0]] },
+    { nome: "Denise SPA", palpites: [[1,1]] },
+    { nome: "Denise Santos", palpites: [[2,0]] },
+    { nome: "Liliane", palpites: [[2,1]] },
+    { nome: "Vanessa", palpites: [[2,1]] },
+    { nome: "Aline", palpites: [[2,2]] },
+    { nome: "Tati", palpites: [[3,2]] },
+    { nome: "Iago", palpites: [[3,0]] },
+    { nome: "Kleberson", palpites: [[0,0],[0,1]] },
+    { nome: "Willian", palpites: [[2,0]] },
+    { nome: "Fabiana", palpites: [[1,1]] },
+    { nome: "Fabíola", palpites: [[3,1]] },
+    { nome: "Paulo", palpites: [[4,1]] },
+    { nome: "Giovane", palpites: [[2,0],[3,0],[4,0],[5,0]] },
+    { nome: "Laressa", palpites: [[3,1]] },
+    { nome: "Carla", palpites: [[4,0]] },
+    { nome: "Adriano Rodrigues", palpites: [[3,1],[2,1]] },
+    { nome: "Vanessa Decoração", palpites: [[2,1]] },
+    { nome: "Heraldo", palpites: [[2,0],[3,1]] },
+  ];
+
+  let real = { b: 0, e: 0 };
+  let matchEnded = false;
+  let started = false;
+
+  const braDigit = document.getElementById('braDigit');
+  const escDigit = document.getElementById('escDigit');
+  const kickoffChip = document.getElementById('kickoffChip');
+  const statusLine = document.getElementById('statusLine');
+  const boardEyebrow = document.getElementById('boardEyebrow');
+  const boardTitle = document.getElementById('boardTitle');
+  const legend = document.getElementById('legend');
+  const finalBtn = document.getElementById('finalBtn');
+  const reopenBtn = document.getElementById('reopenBtn');
+  const allSteppers = ['braUp','braDown','escUp','escDown'].map(id => document.getElementById(id));
+
+  function bump(el){
+    el.classList.add('bump');
+    setTimeout(() => el.classList.remove('bump'), 180);
+  }
+
+  function renderDigits(){
+    braDigit.textContent = real.b;
+    escDigit.textContent = real.e;
+  }
+  renderDigits();
+
+  function markStarted(){
+    if (!started){
+      started = true;
+      kickoffChip.classList.add('live');
+      kickoffChip.innerHTML = '<span class="pulse"></span>AO VIVO';
+    }
+  }
+
+  function updateStatus(){
+    if (matchEnded){
+      statusLine.textContent = `Apito final: Brasil ${real.b} x ${real.e} Escócia.`;
+    } else if (started){
+      statusLine.textContent = `Ao vivo: Brasil ${real.b} x ${real.e} Escócia — ranking atualizado em tempo real.`;
+    } else {
+      statusLine.textContent = 'Jogo ainda não começou — placar 0 x 0. Atualize os gols ao vivo conforme a partida rola.';
+    }
+  }
+
+  function changeScore(team, delta){
+    if (matchEnded) return;
+    markStarted();
+    if (team === 'b'){
+      real.b = Math.max(0, Math.min(20, real.b + delta));
+      bump(braDigit);
+    } else {
+      real.e = Math.max(0, Math.min(20, real.e + delta));
+      bump(escDigit);
+    }
+    renderDigits();
+    updateStatus();
+    computeAndRender();
+  }
+
+  document.getElementById('braUp').onclick = () => changeScore('b', 1);
+  document.getElementById('braDown').onclick = () => changeScore('b', -1);
+  document.getElementById('escUp').onclick = () => changeScore('e', 1);
+  document.getElementById('escDown').onclick = () => changeScore('e', -1);
+
+  document.getElementById('resetBtn').onclick = () => {
+    real = { b: 0, e: 0 };
+    matchEnded = false;
+    started = false;
+    kickoffChip.classList.remove('live');
+    kickoffChip.textContent = '19h00';
+    finalBtn.style.display = '';
+    reopenBtn.style.display = 'none';
+    allSteppers.forEach(s => s.disabled = false);
+    renderDigits();
+    updateStatus();
+    computeAndRender();
+  };
+
+  finalBtn.onclick = () => {
+    matchEnded = true;
+    allSteppers.forEach(s => s.disabled = true);
+    finalBtn.style.display = 'none';
+    reopenBtn.style.display = '';
+    updateStatus();
+    computeAndRender();
+  };
+
+  reopenBtn.onclick = () => {
+    matchEnded = false;
+    allSteppers.forEach(s => s.disabled = false);
+    finalBtn.style.display = '';
+    reopenBtn.style.display = 'none';
+    updateStatus();
+    computeAndRender();
+  };
+
+  function diffFor(g){
+    return Math.abs(g[0] - real.b) + Math.abs(g[1] - real.e);
+  }
+
+  function bestForParticipant(p){
+    let best = null;
+    for (const g of p.palpites){
+      const d = diffFor(g);
+      if (!best || d < best.diff){
+        best = { guess: g, diff: d, exact: d === 0 };
+      }
+    }
+    return best;
+  }
+
+  function renderPalpites(){
+    const grid = document.getElementById('palpitesGrid');
+    grid.innerHTML = '';
+    for (const p of participantes){
+      const best = bestForParticipant(p);
+      const card = document.createElement('div');
+      card.className = 'palpite-card' + (best.exact ? ' is-exact' : '');
+      const nameRow = document.createElement('div');
+      nameRow.className = 'nm';
+      nameRow.innerHTML = `<span>${p.nome}</span>` + (best.exact ? '<span class="star">★ exato</span>' : '');
+      card.appendChild(nameRow);
+      p.palpites.forEach(g => {
+        const row = document.createElement('div');
+        const isBest = best.guess === g;
+        row.className = 'guess-row' + (isBest ? ' best' : '');
+        row.textContent = `Brasil ${g[0]} x ${g[1]} Escócia`;
+        card.appendChild(row);
+      });
+      grid.appendChild(card);
+    }
+  }
+
+  function renderBoard(){
+    const ranked = participantes
+      .map(p => ({ p, best: bestForParticipant(p) }))
+      .sort((a,b) => a.best.diff - b.best.diff);
+
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+
+    const head = document.createElement('div');
+    head.className = 'board-row head';
+    head.innerHTML = `<span></span><span>Participante</span><span>Situação</span>`;
+    board.appendChild(head);
+
+    ranked.forEach((r, i) => {
+      const row = document.createElement('div');
+      row.className = 'board-row' + (r.best.exact ? ' exact' : '');
+      const gp = `Brasil ${r.best.guess[0]} x ${r.best.guess[1]} Escócia`;
+      let tagHtml;
+      if (r.best.exact){
+        tagHtml = matchEnded
+          ? `<span class="tag winner">🏆 Ganhador</span>`
+          : `<span class="tag exact">🎯 Na bolinha</span>`;
+      } else {
+        tagHtml = `<span class="tag off">Fora por ${r.best.diff} gol${r.best.diff === 1 ? '' : 's'}</span>`;
+      }
+      row.innerHTML = `
+        <span class="rank">${r.best.exact ? '🏆' : i+1}</span>
+        <span class="name-cell"><span class="nm">${r.p.nome}</span><span class="gp">${gp}</span></span>
+        ${tagHtml}
+      `;
+      board.appendChild(row);
+    });
+  }
+
+  function updateSectionLabels(){
+    if (matchEnded){
+      boardEyebrow.textContent = 'Apito final';
+      boardEyebrow.classList.add('final');
+      boardTitle.textContent = 'Quem ganhou o bolão';
+      legend.textContent = 'Jogo encerrado. Só quem bateu o placar exato leva o prêmio — os demais ficaram de fora, por mais perto que tenham chegado.';
+    } else {
+      boardEyebrow.textContent = 'Ao vivo';
+      boardEyebrow.classList.remove('final');
+      boardTitle.textContent = 'Quem está ganhando agora';
+      legend.textContent = 'Esse bolão só vale placar exato — quem bater o resultado certinho é quem ganha. Enquanto o jogo rola, o ranking mostra quem ficaria com o prêmio se a partida acabasse agora. Quem deu mais de um palpite entra com o mais próximo do placar atual.';
+    }
+  }
+
+  function computeAndRender(){
+    updateSectionLabels();
+    renderBoard();
+    renderPalpites();
+  }
+
+  computeAndRender();
+</script>
+
+</body>
+</html>
